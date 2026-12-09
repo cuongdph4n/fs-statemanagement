@@ -1,7 +1,7 @@
-import { create } from 'zustand'
-import { useShallow } from 'zustand/react/shallow'
+import { create } from "zustand";
+import { useShallow } from "zustand/react/shallow";
 
-export const useFeedbackStore = create((set) => ({
+const useFeedbackStore = create((set) => ({
   good: 0,
   neutral: 0,
   bad: 0,
@@ -9,20 +9,20 @@ export const useFeedbackStore = create((set) => ({
     giveFeedback: (feedback) =>
       set((state) => ({ [feedback]: state[feedback] + 1 })),
   },
-}))
+}));
 
-export const selectGood = (state) => state.good
-export const selectNeutral = (state) => state.neutral
-export const selectBad = (state) => state.bad
-export const selectAll = (state) => state.good + state.neutral + state.bad
-export const selectAverage = (state) => {
-  const all = selectAll(state)
-  return all === 0 ? 0 : (state.good - state.bad) / all
-}
-export const selectPositive = (state) => {
-  const all = selectAll(state)
-  return all === 0 ? 0 : (state.good / all) * 100
-}
+const selectGood = (state) => state.good;
+const selectNeutral = (state) => state.neutral;
+const selectBad = (state) => state.bad;
+const selectAll = (state) => state.good + state.neutral + state.bad;
+const selectAverage = (state) => {
+  const all = selectAll(state);
+  return all === 0 ? 0 : (state.good - state.bad) / all;
+};
+const selectPositive = (state) => {
+  const all = selectAll(state);
+  return all === 0 ? 0 : (state.good / all) * 100;
+};
 
 export const useValues = () =>
   useFeedbackStore(
@@ -34,7 +34,6 @@ export const useValues = () =>
       average: selectAverage(state),
       positive: selectPositive(state),
     })),
-  )
+  );
 
-export const useControls = () =>
-  useFeedbackStore((state) => state.actions)
+export const useControls = () => useFeedbackStore((state) => state.actions);
