@@ -1,11 +1,22 @@
+import { useEffect } from "react"
 import AnecdoteForm from "./components/AnecdoteForm"
 import AnecdoteList from "./components/AnecdoteList"
 import Filter from "./components/Filter"
+import { useAnecdoteStatus, useControls } from "./store"
 
 const App = () => {
+  const { fetchAnecdotes } = useControls()
+  const { loading, error } = useAnecdoteStatus()
+
+  useEffect(() => {
+    fetchAnecdotes()
+  }, [fetchAnecdotes])
+
   return (
     <div>
       <h2>Anecdotes</h2>
+      {loading && <p>Loading anecdotes...</p>}
+      {error && <p role="alert">Could not load anecdotes: {error}</p>}
       <Filter />
       <AnecdoteList />
       <AnecdoteForm />
