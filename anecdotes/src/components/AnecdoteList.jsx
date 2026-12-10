@@ -2,7 +2,7 @@ import { useAnecdotes, useControls } from "../store"
 
 const AnecdoteList = () => {
   const anecdotes = useAnecdotes()
-  const { vote } = useControls()
+  const { vote, deleteAnecdote } = useControls()
 
   return (
     <>
@@ -12,6 +12,9 @@ const AnecdoteList = () => {
           <div>
             has {anecdote.votes}
             <button onClick={() => vote(anecdote.id)}>vote</button>
+            {anecdote.votes === 0 && (
+              <button onClick={() => deleteAnecdote(anecdote.id)}>delete</button>
+            )}
           </div>
         </div>
       ))}

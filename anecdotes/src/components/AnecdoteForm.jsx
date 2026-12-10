@@ -5,13 +5,14 @@ const AnecdoteForm = () => {
   const inputRef = useRef(null)
   const { add } = useControls()
 
-  const createAnecdote = (event) => {
+  const createAnecdote = async (event) => {
     event.preventDefault()
     const content = inputRef.current.value.trim()
     if (!content) return
 
-    add(content)
-    inputRef.current.value = ""
+    if (await add(content)) {
+      inputRef.current.value = ""
+    }
   }
 
   return (
