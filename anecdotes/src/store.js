@@ -1,15 +1,6 @@
 
 import { create } from 'zustand'
 
-const anecdotesAtStart = [
-  'If it hurts, do it more often',
-  'Adding manpower to a late software project makes it later!',
-  'The first 90 percent of the code accounts for the first 90 percent of the development time...The remaining 10 percent of the code accounts for the other 90 percent of the development time.',
-  'Any fool can write code that a computer can understand. Good programmers write code that humans can understand.',
-  'Premature optimization is the root of all evil.',
-  'Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.'
-]
-
 const getId = () => (100000 * Math.random()).toFixed(0)
 
 const asObject = anecdote => ({
@@ -19,9 +10,27 @@ const asObject = anecdote => ({
 })
 
 const useAnecdoteStore = create((set) => ({
-  anecdotes: anecdotesAtStart.map(asObject),
+  anecdotes: [],
+  loading: true,
+  error: null,
   filter: "",
   actions: {
+    fetchAnecdotes: async () => {
+      try {
+        const response = await fetch("http://localhost:3001/anecdotes")
+        if (!response.ok) {
+          throw new Error(`Request failed with status ${response.status}`)
+        }
+
+        const anecdotes = await response.json()
+        set({ anecdotes, loading: false, error: null })
+      } catch (error) {
+        set({
+          loading: false,
+          error: error instanceof Error ? error.message : "An unknown error occurred",
+        })
+      }
+    },
     add: (content) =>
       set((state) => ({
         anecdotes: [...state.anecdotes, asObject(content)],
@@ -50,3 +59,8 @@ export const useAnecdotes = () => {
 }
 export const useControls = () =>
   useAnecdoteStore((state) => state.actions)
+
+export const useAnecdoteStatus = () => ({
+  loading: useAnecdoteStore((state) => state.loading),
+  error: useAnecdoteStore((state) => state.error),
+})
