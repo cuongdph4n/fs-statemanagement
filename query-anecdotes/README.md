@@ -1,16 +1,37 @@
-# React + Vite
+# Query Anecdotes
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## First Question
 
-Currently, two official plugins are available:
+> Please update the `query-anecdotes` folder so it uses TanStack Query correctly.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+I also asked for:
 
-## React Compiler
+- A `requests` file for API calls.
+- A custom TanStack Query hook that exposes query/mutation state and functions as an object.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Copilot Environment
 
-## Expanding the ESLint configuration
+- **Copilot plan:** Not specified in the session.
+- **Mode:** Interactive implementation in GitHub Copilot CLI.
+- **Permissions:** Approved for dependency installation and workspace file edits. Browser testing was not approved.
+- **Model:** Powered by `mai-code-2-flash`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Process
+
+1. Reviewed the existing `query-anecdotes` React application and backend API.
+2. Installed `@tanstack/react-query`.
+3. Added `src/requests.js` to separate fetching, creating, and updating anecdotes from the React components.
+4. Added `src/hooks/useAnecdotes.js` with a query, create and vote mutations, cache updates, and exposed state/action properties.
+5. Added `QueryClientProvider` in `src/main.jsx`.
+6. Connected the app, anecdote form, vote buttons, loading/error states, and notifications.
+
+## Result
+
+The implementation uses TanStack Query for server state:
+
+- Anecdotes are fetched from the backend and displayed.
+- New anecdotes are created through a mutation and added to the cached list.
+- Voting updates the cached anecdote immediately and persists the new vote count.
+- Backend fetch failures show the service-unavailable message.
+- Create and vote actions show notifications that disappear after five seconds.
+- Short anecdote validation errors are shown as notifications.
