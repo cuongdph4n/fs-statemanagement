@@ -1,12 +1,12 @@
 
 import { create } from 'zustand'
 import { showNotification } from "./notificationStore"
+import anecdoteService from "./services/anecdotes"
 
-const ANECDOTES_URL = "http://localhost:3001/anecdotes"
 const sortAnecdotes = (anecdotes) =>
   anecdotes.toSorted((anecdoteA, anecdoteB) => anecdoteB.votes - anecdoteA.votes)
 
-const useAnecdoteStore = create((set, get) => ({
+export const useAnecdoteStore = create((set, get) => ({
   anecdotes: [],
   loading: true,
   error: null,
@@ -14,12 +14,7 @@ const useAnecdoteStore = create((set, get) => ({
   actions: {
     fetchAnecdotes: async () => {
       try {
-        const response = await fetch(ANECDOTES_URL)
-        if (!response.ok) {
-          throw new Error(`Request failed with status ${response.status}`)
-        }
-
-        const anecdotes = await response.json()
+        const anecdotes = await anecdoteService.getAll()
         set({ anecdotes: sortAnecdotes(anecdotes), loading: false, error: null })
       } catch (error) {
         set({
@@ -30,16 +25,7 @@ const useAnecdoteStore = create((set, get) => ({
     },
     add: async (content) => {
       try {
-        const response = await fetch(ANECDOTES_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ content, votes: 0 }),
-        })
-        if (!response.ok) {
-          throw new Error(`Request failed with status ${response.status}`)
-        }
-
-        const anecdote = await response.json()
+        const anecdote = await anecdoteService.createNew(content)
         set((state) => ({
           anecdotes: [...state.anecdotes, anecdote],
           error: null,
@@ -59,16 +45,9 @@ const useAnecdoteStore = create((set, get) => ({
       if (!anecdote) return false
 
       try {
-        const response = await fetch(`${ANECDOTES_URL}/${id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ votes: anecdote.votes + 1 }),
+        const updatedAnecdote = await anecdoteService.update(id, {
+          votes: anecdote.votes + 1,
         })
-        if (!response.ok) {
-          throw new Error(`Request failed with status ${response.status}`)
-        }
-
-        const updatedAnecdote = await response.json()
         set((state) => ({
           anecdotes: sortAnecdotes(
             state.anecdotes.map((item) => item.id === id ? updatedAnecdote : item)
@@ -89,13 +68,7 @@ const useAnecdoteStore = create((set, get) => ({
       if (!anecdote || anecdote.votes !== 0) return false
 
       try {
-        const response = await fetch(`${ANECDOTES_URL}/${id}`, {
-          method: "DELETE",
-        })
-        if (!response.ok) {
-          throw new Error(`Request failed with status ${response.status}`)
-        }
-
+        await anecdoteService.deleteOne(id)
         set((state) => ({
           anecdotes: state.anecdotes.filter((item) => item.id !== id),
           error: null,
