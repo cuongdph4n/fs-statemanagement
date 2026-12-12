@@ -1,32 +1,23 @@
-import { useEffect, useRef, useState } from 'react'
 import AnecdoteForm from './components/AnecdoteForm'
 import Notification from './components/Notification'
 import useAnecdotes from './hooks/useAnecdotes'
+import { useNotification } from './NotificationContext'
 
 const App = () => {
-  const [notification, setNotification] = useState('')
-  const notificationTimer = useRef(null)
   const { anecdotes, isLoading, isError, create, vote } = useAnecdotes()
-
-  useEffect(() => () => clearTimeout(notificationTimer.current), [])
-
-  const showNotification = (message) => {
-    clearTimeout(notificationTimer.current)
-    setNotification(message)
-    notificationTimer.current = setTimeout(() => setNotification(''), 5000)
-  }
+  const { setNotification } = useNotification()
 
   const handleCreate = (content) => {
     create(content, {
-      onSuccess: () => showNotification(`Created anecdote: "${content}"`),
-      onError: (error) => showNotification(error.message),
+      onSuccess: () => setNotification(`Created anecdote: "${content}"`),
+      onError: (error) => setNotification(error.message),
     })
   }
 
   const handleVote = (anecdote) => {
     vote(anecdote, {
-      onSuccess: () => showNotification(`You voted for "${anecdote.content}"`),
-      onError: (error) => showNotification(error.message),
+      onSuccess: () => setNotification(`You voted for "${anecdote.content}"`),
+      onError: (error) => setNotification(error.message),
     })
   }
 
@@ -44,7 +35,7 @@ const App = () => {
     <div>
       <h3>Anecdote app</h3>
 
-      <Notification message={notification} />
+      <Notification />
       <AnecdoteForm onCreate={handleCreate} />
 
       {(anecdotes || []).map((anecdote) => (
